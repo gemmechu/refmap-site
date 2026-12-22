@@ -183,7 +183,7 @@
         description = lightingLabel + ' · ' + method.text;
         image.closest('figure').querySelector('figcaption').textContent = method.text;
       }
-      const src = 'images/' + path + '/results/' + file;
+      const src = 'images/' + path + '/results/' + file + (sceneKey === 'polar028' ? '' : '?v=alpha1024-1');
       image.src = src;
       image.alt = sceneLabel + ' · ' + description;
       image.closest('a').href = src;
@@ -207,14 +207,15 @@
     status.hidden = false;
     leftLabel.textContent = label(leftSelect);
     rightLabel.textContent = label(rightSelect);
-    const inputPath = `images/${path}/sunset-input.jpg`;
+    const mediaVersion = sceneKey === 'polar028' ? '' : '?v=alpha1024-1';
+    const inputPath = `images/${path}/sunset-input.jpg${mediaVersion}`;
     if (inputImage.getAttribute('src') !== inputPath) inputImage.src = inputPath;
     inputImage.alt = `${label(scene)}, representative Sunset input at yaw ${['xyz', 'mixed'].includes(value(experiment)) ? 10 : 2}°`;
 
     try {
       await Promise.all(videos.map((video, index) => {
-        video.poster = `images/${path}/${light}-${methods[index]}.jpg`;
-        video.src = `videos/${path}/${light}-${methods[index]}.mp4`;
+        video.poster = `images/${path}/${light}-${methods[index]}.jpg${mediaVersion}`;
+        video.src = `videos/${path}/${light}-${methods[index]}.mp4${mediaVersion}`;
         return waitForMetadata(video);
       }));
       if (currentLoad !== loadId) return;

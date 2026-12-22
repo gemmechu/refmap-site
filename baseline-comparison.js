@@ -91,7 +91,8 @@
   function assetPath(sceneKey, method, light) {
     const folder = method === 'ours' || method === 'gt' ? `flagship32-${sceneKey}` : `baseline-${sceneKey}`;
     const suffix = method === 'ours' ? '32x64' : method;
-    return { video: `videos/${folder}/${light}-${suffix}.mp4`, poster: `images/${folder}/${light}-${suffix}.jpg` };
+    const version = sceneKey === 'polar028' ? '' : '?v=alpha1024-1';
+    return { video: `videos/${folder}/${light}-${suffix}.mp4${version}`, poster: `images/${folder}/${light}-${suffix}.jpg${version}` };
   }
 
   async function configureMethods(sceneKey, light, load) {
@@ -125,7 +126,7 @@
     currentLoad = load;
     const light = selected(lighting).dataset.value;
     const sceneKey = selected(scene).dataset.value;
-    inputImage.src = `images/flagship32-${sceneKey}/sunset-input.jpg`;
+    inputImage.src = `images/flagship32-${sceneKey}/sunset-input.jpg${sceneKey === 'polar028' ? '' : '?v=alpha1024-1'}`;
     inputImage.alt = `${selected(scene).dataset.label} under Sunset lighting`;
     ready = false;
     pauseBoth();

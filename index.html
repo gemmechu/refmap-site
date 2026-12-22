@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RefMap updates</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f7f7f5; color: #202126; font: 16px/1.5 system-ui, sans-serif; }
+  main { width: min(1120px, calc(100% - 32px)); margin: auto; padding: 18px 0 64px; }
+  h1, h2, figure { margin: 0; }
+  h1 { font-size: clamp(1.25rem, 2.5vw, 1.55rem); line-height: 1.2; letter-spacing: -.035em; text-align: left; white-space: nowrap; }
+  h2 { margin-bottom: 10px; font-size: clamp(1.2rem, 3vw, 1.55rem); letter-spacing: -.025em; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #dedfdc; }
+  [role="tablist"].week-tabs { flex-wrap: wrap; justify-content: flex-end; margin-top: 0; gap: 4px; }
+  .week-tabs [role="tab"] { white-space: nowrap; padding: 9px 10px; font-size: .95rem; }
+  [role="tablist"].stage-tabs { border-bottom: 1px solid #dedfdc; margin-top: 6px; }
+  @media (max-width: 480px) {
+    header { gap: 6px; }
+    h1 { font-size: 1.15rem; }
+    .week-tabs [role="tab"] { padding-inline: 6px; font-size: .85rem; }
+  }
+  .experiment-tabs { flex-wrap: wrap; }
+  #week-2 h2 { margin-bottom: 14px; }
+  .experiment-card { min-width: 0; background: #fff; border: 1px solid #e3e3e0; border-radius: 12px; padding: 18px; }
+  .experiment-card p { margin: 0 0 14px; color: #505565; }
+  .experiment-placeholder { min-height: 100px; display: grid; place-items: center; color: #666c76; border: 1px dashed #c9ccd1; border-radius: 7px; background: #fafafa; font-size: .9rem; }
+  [role="tablist"] { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+  [role="tab"] { border: 0; border-bottom: 3px solid transparent; background: none; color: #505565; padding: 8px 12px; font: inherit; cursor: pointer; }
+  [role="tab"][aria-selected="true"] { color: #1f51a1; border-color: currentColor; font-weight: 650; }
+  section { padding-top: 26px; }
+  #dataset h2 { margin-bottom: 3px; }
+  #dataset p { margin: 0 0 12px; color: #505565; }
+  #dataset .dataset-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 158px), 1fr)); gap: 10px; }
+  #dataset figure { max-width: none; padding: 6px; background: #fff; border: 1px solid #e3e3e0; border-radius: 7px; }
+  #dataset img { height: auto; aspect-ratio: 1; background: #050505; }
+  #dataset footer { margin-top: 30px; font-size: .85rem; }
+  @media (max-width: 400px) { #dataset .dataset-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  figure { flex: 1 0 135px; max-width: 320px; min-width: 0; }
+  figure a, img { display: block; }
+  img { width: 100%; height: clamp(160px, 29vw, 275px); object-fit: contain; background: #191919; border-radius: 4px; }
+  figcaption { padding: 4px 2px 0; font-size: .8rem; color: #505565; }
+  #stage2 { --bg:#f7f7f5; --card:#fff; --fg:#1d1d1f; --muted:#6b6b70; --line:#e3e3e0; --accent:#2f6fde; --shadow:0 14px 40px rgba(28,31,38,.08); }
+  #stage2 .section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:16px}
+  #stage2 .section-head h2{font-size:clamp(1.55rem,2.4vw,2rem);line-height:1.15;letter-spacing:-.035em;margin:0}
+  #stage2 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+  #stage2 .tabs{display:flex;flex-wrap:wrap;gap:7px}
+  #stage2 .tab{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 13px;cursor:pointer;font-size:.82rem;font-weight:650}
+  #stage2 .tab:hover{border-color:var(--accent)}
+  #stage2 .tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  #stage2 .result-block{margin-top:28px}
+  #stage2 .result-block:first-of-type{margin-top:0}
+  #stage2 .result-block h3{font-size:1.12rem;margin:0 0 10px}
+  #stage2 .result-menu-row{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start;gap:6px}
+  #stage2 .result-menu-label{color:var(--muted);font-size:.72rem;font-weight:700;padding-top:5px}
+  #stage2 .result-menu .tabs{gap:4px}
+  #stage2 .result-menu-row>.tabs .tab{padding:3px 8px;font-size:.72rem}
+  #stage2 .viewer{margin-top:8px}
+  #stage2 .hdri-options{display:flex;gap:7px;overflow-x:auto;padding:1px 1px 7px}
+  #stage2 .hdri-option{all:unset;box-sizing:border-box;display:grid;grid-template-columns:88px minmax(105px,1fr);align-items:center;gap:8px;cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:4px;min-width:220px;max-width:260px;background:var(--card)}
+  #stage2 .hdri-option.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  #stage2 .hdri-option img{width:88px;height:44px;object-fit:cover;display:block;border-radius:4px;background:#777}
+  #stage2 .hdri-copy{min-width:0}
+  #stage2 .hdri-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #stage2 .rotation-mode{margin-bottom:8px}
+  #stage2 .rotation-controls-grid{display:grid;grid-template-columns:minmax(220px,.75fr) minmax(0,1.25fr);gap:10px}
+  #stage2 .rotation-control-column{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
+  #stage2 .hdri-name{display:block}
+  #stage2 .hdri-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;overflow:visible;padding:0}
+  #stage2 .hdri-option{grid-template-columns:68px minmax(0,1fr);min-width:0;max-width:none;width:100%}
+  #stage2 .hdri-option img{width:68px;height:40px}
+  #stage2 .hdri-name{display:-webkit-box;white-space:normal;line-height:1.15;overflow:hidden;text-overflow:clip;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  #stage2 .section-head{display:block}
+  #stage2 .tabs{margin-top:10px}
+  #stage2 .result-menu-row{grid-template-columns:1fr;gap:2px}
+  #stage2 .rotation-controls-grid{grid-template-columns:1fr}
+  #stage2 .hdri-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr)); }
+  #stage2 .hdri-option.text-only { display: flex; align-items: center; justify-content: center; }
+  #stage2 .viewer video { display: block; width: 100%; max-height: 66vh; border-radius: 9px; background: #161616; }
+  #stage2 .viewer figure { max-width: none; }
+  #stage2 .viewer figure + figure { margin-top: 16px; }
+  #stage2 .viewer[hidden] { display: none; }
+  #stage2 .rotation-missing { color: var(--muted); }
+  @media (max-width: 720px) { #stage2 .rotation-controls-grid { grid-template-columns: 1fr; } }
+  .capture-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; max-width: 860px; }
+  .capture-grid figure { max-width: none; }
+  .capture-grid video { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; border-radius: 9px; background: #161616; }
+  .capture-grid figcaption { padding: 0 0 6px; font-size: .9rem; font-weight: 650; }
+  .stage1-video { display: block; width: 100%; max-height: 60vh; border-radius: 9px; background: #161616; }
+  .stage1-comparison h3 { margin: 22px 0 8px; font-size: 1.05rem; }
+  .stage1-comparison-image { display: block; }
+  .stage1-comparison-image img { height: auto; }
+  .stage1-lighting-videos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .stage1-lighting-videos figure { max-width: none; }
+  .stage1-lighting-videos .stage1-video { max-height: none; }
+  .stage1-lighting-videos figcaption { padding: 0 0 6px; font-size: .9rem; font-weight: 650; }
+  .material-table-scroll { overflow-x: auto; }
+  .material-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 760px; }
+  .material-table th, .material-table td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid #dedfdc; }
+  .material-table thead th { font-weight: 650; }
+  .material-table th:nth-child(1) { width: 22%; }
+  .material-table th:nth-child(2), .material-table th:nth-child(3) { width: 21%; }
+  .material-table th:nth-child(4) { width: 36%; }
+  .material-table tbody th { font-weight: 650; }
+  .material-table .material-camera { display: block; color: #505565; font-weight: 400; font-size: .85rem; margin-top: 3px; }
+  .material-table img { width: min(100%, 210px); height: auto; aspect-ratio: 1; }
+  .material-table .material-list { list-style: none; margin: 0; padding: 3px 0 0; }
+  .material-table .material-entry { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+  .material-table .material-swatch { flex: 0 0 16px; height: 16px; border-radius: 3px; align-self: center; }
+  .material-table .material-note { color: #505565; font-size: .85rem; margin: 8px 0 0 24px; }
+
+  #independent-material-fits .cowboy-result { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid #e3e3e0; }
+  #independent-material-fits .cowboy-result h3 { font-size: 1.15rem; margin: 0 0 10px; }
+  #independent-material-fits .cowboy-result h4 { font-size: 1rem; margin: 18px 0 8px; }
+  #independent-material-fits .cowboy-reflectance { max-width: none; width: 100%; }
+  #independent-material-fits .cowboy-reflectance img { height: auto; }
+  #independent-material-fits .cowboy-table-scroll { overflow-x: auto; margin: 12px 0 16px; }
+  #independent-material-fits .cowboy-metrics { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  #independent-material-fits .cowboy-metrics th, #independent-material-fits .cowboy-metrics td { padding: 8px 10px; text-align: right; border-bottom: 1px solid #e3e3e0; white-space: nowrap; }
+  #independent-material-fits .cowboy-metrics th:first-child { text-align: left; }
+  #independent-material-fits .cowboy-metrics tbody th { font-weight: 550; }
+  #independent-material-fits .cowboy-metrics thead { background: #f7f7f5; }
+  #independent-material-fits .cowboy-links { font-size: .86rem; }
+</style>
+<link rel="stylesheet" href="flagship-slider.css?v=experiment-descriptions-1">
+
+</head>
+<body>
+<main>
+  <header>
+    <h1>RefMap updates</h1>
+    <div class="week-tabs" role="tablist" aria-label="Weekly updates">
+      <button type="button" role="tab" id="tab-week-1" aria-controls="week-1" aria-selected="true" tabindex="0">Week 1</button>
+      <button type="button" role="tab" id="tab-week-2" aria-controls="week-2" aria-selected="false" tabindex="-1">Week 2</button>
+    </div>
+  </header>
+  <div role="tabpanel" id="week-1" aria-labelledby="tab-week-1">
+    <div class="stage-tabs" role="tablist" aria-label="Week 1">
+      <button type="button" role="tab" id="tab-stage1" aria-controls="stage1" aria-selected="true" tabindex="0">Stage 1</button>
+      <button type="button" role="tab" id="tab-dataset" aria-controls="dataset" aria-selected="false" tabindex="-1">Dataset</button>
+      <button type="button" role="tab" id="tab-stage2" aria-controls="stage2" aria-selected="false" tabindex="-1">Stage 2</button>
+    </div>
+  <div role="tabpanel" id="stage1" aria-labelledby="tab-stage1" tabindex="0">
+    <section class="stage1-comparison" id="bronze-buffalo">
+      <h2>Bronze Buffalo · Sigmoid vs. Softplus</h2>
+      <h3>Directional reflectance · 5 × 5 samples</h3>
+      <a class="stage1-comparison-image" href="images/bronze-buffalo-reflectance-5x5.png" target="_blank" rel="noopener">
+        <img src="images/bronze-buffalo-reflectance-5x5.png" width="1564" height="318"
+             alt="The same 25 Bronze Buffalo pixels arranged in three 5 by 5 grids for Sigmoid, Softplus, and ground truth">
+      </a>
+      <h3>Relighting</h3>
+      <a class="stage1-comparison-image" href="images/bronze-buffalo-relighting.png" target="_blank" rel="noopener">
+        <img src="images/bronze-buffalo-relighting.png" width="1088" height="1106" loading="lazy"
+             alt="Bronze Buffalo under OLAT, Snow, Tunnel, and Sunset lighting, with columns for Sigmoid, Softplus, ground truth, and envmap">
+      </a>
+      <h3 id="bronze-buffalo-2m">Relighting with the 2M Stage 1 model</h3>
+      <a class="stage1-comparison-image" href="images/bronze-buffalo-relighting-2m.png" target="_blank" rel="noopener">
+        <img src="images/bronze-buffalo-relighting-2m.png" width="1352" height="848" loading="lazy"
+             alt="Bronze Buffalo under OLAT 3×3, Sunset, and Tunnel, comparing Sigmoid, Softplus, the 2M Stage 1 model, ground truth, and envmap">
+      </a>
+      <h3>360° lighting rotations</h3>
+      <div class="stage1-lighting-videos">
+        <figure>
+          <figcaption>OLAT</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="metadata"
+                 aria-label="Bronze Buffalo OLAT rotation" src="videos/bronze-buffalo-olat.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption>Snow</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="metadata"
+                 aria-label="Bronze Buffalo Snow rotation" src="videos/bronze-buffalo-snow.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption>Tunnel</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="metadata"
+                 aria-label="Bronze Buffalo Tunnel rotation" src="videos/bronze-buffalo-tunnel.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption>Sunset</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="metadata"
+                 aria-label="Bronze Buffalo Sunset rotation" src="videos/bronze-buffalo-sunset.mp4"></video>
+        </figure>
+      </div>
+    </section>
+    <section class="stage1-comparison" id="stage1-polar-028">
+      <h2>POLAR 028 · Stage 1 lighting rotations</h2>
+      <div class="stage1-lighting-videos">
+        <figure>
+          <figcaption>Sunset</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="none"
+                 aria-label="POLAR 028 Sunset rotation · ground truth, synthetic only, and synthetic plus real"
+                 poster="images/polar-028-stage1-sunset.png" src="videos/polar-028-stage1-sunset.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption>OLAT 3×3</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="none"
+                 aria-label="POLAR 028 OLAT 3×3 rotation · ground truth, synthetic only, and synthetic plus real"
+                 poster="images/polar-028-stage1-olat-3x3.png" src="videos/polar-028-stage1-olat-3x3.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption>Tunnel</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="none"
+                 aria-label="POLAR 028 Tunnel rotation · ground truth, synthetic only, and synthetic plus real"
+                 poster="images/polar-028-stage1-tunnel.png" src="videos/polar-028-stage1-tunnel.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption>Snow</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="none"
+                 aria-label="POLAR 028 Snow rotation · ground truth, synthetic only, and synthetic plus real"
+                 poster="images/polar-028-stage1-snow.png" src="videos/polar-028-stage1-snow.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption>Studio</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="none"
+                 aria-label="POLAR 028 Studio rotation · ground truth, synthetic only, and synthetic plus real"
+                 poster="images/polar-028-stage1-studio.png" src="videos/polar-028-stage1-studio.mp4"></video>
+        </figure>
+      </div>
+    </section>
+    <section class="stage1-comparison" id="stage1-polar-040">
+      <h2>POLAR 040 · Stage 1 lighting rotations</h2>
+      <div class="stage1-lighting-videos">
+        <figure>
+          <figcaption>Sunset</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="none"
+                 aria-label="POLAR 040 Sunset rotation · ground truth, synthetic only, and synthetic plus real"
+                 poster="images/polar-040-stage1-sunset.png" src="videos/polar-040-stage1-sunset.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption>OLAT 3×3</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="none"
+                 aria-label="POLAR 040 OLAT 3×3 rotation · ground truth, synthetic only, and synthetic plus real"
+                 poster="images/polar-040-stage1-olat-3x3.png" src="videos/polar-040-stage1-olat-3x3.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption>Tunnel</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="none"
+                 aria-label="POLAR 040 Tunnel rotation · ground truth, synthetic only, and synthetic plus real"
+                 poster="images/polar-040-stage1-tunnel.png" src="videos/polar-040-stage1-tunnel.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption>Snow</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="none"
+                 aria-label="POLAR 040 Snow rotation · ground truth, synthetic only, and synthetic plus real"
+                 poster="images/polar-040-stage1-snow.png" src="videos/polar-040-stage1-snow.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption>Studio</figcaption>
+          <video class="stage1-video" controls loop muted playsinline preload="none"
+                 aria-label="POLAR 040 Studio rotation · ground truth, synthetic only, and synthetic plus real"
+                 poster="images/polar-040-stage1-studio.png" src="videos/polar-040-stage1-studio.mp4"></video>
+        </figure>
+      </div>
+    </section>
+  </div>
+  <div role="tabpanel" id="dataset" aria-labelledby="tab-dataset" tabindex="0" hidden>
+    <section id="real-captures" aria-labelledby="real-captures-heading">
+      <h2 id="real-captures-heading">Real captures</h2>
+      <div class="capture-grid">
+        <figure>
+          <figcaption id="hand-capture-label">Hand</figcaption>
+          <video controls loop muted playsinline preload="metadata" aria-labelledby="hand-capture-label"
+                 src="videos/hand-capture.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption id="cup-capture-label">Cup</figcaption>
+          <video controls loop muted playsinline preload="metadata" aria-labelledby="cup-capture-label"
+                 src="videos/cup-capture.mp4"></video>
+        </figure>
+        <figure>
+          <figcaption id="gmh-portrait-capture-label">GMH portrait</figcaption>
+          <video controls loop muted playsinline preload="metadata" aria-labelledby="gmh-portrait-capture-label"
+                 src="videos/gmh-portrait-capture.mp4"></video>
+        </figure>
+      </div>
+    </section>
+    <section>
+      <h2>Older shards</h2>
+      <p>Characters, hair, fur, fabric, metal, and painted surfaces.</p>
+      <div class="dataset-gallery">
+        <figure>
+          <img src="images/data-cowboy.jpg" alt="Cowboy Gramps" loading="lazy" decoding="async">
+          <figcaption>Cowboy Gramps</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-female-ponytail-haircut.jpg" alt="Female Ponytail Haircut" loading="lazy" decoding="async">
+          <figcaption>Female Ponytail Haircut</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-bronze-buffalo.jpg" alt="Bronze Buffalo" loading="lazy" decoding="async">
+          <figcaption>Bronze Buffalo</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-chameleon.jpg" alt="Chameleon" loading="lazy" decoding="async">
+          <figcaption>Chameleon</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-baseball-jacket.jpg" alt="Baseball Jacket" loading="lazy" decoding="async">
+          <figcaption>Baseball Jacket</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-rusty-volvo-240.jpg" alt="Rusty Volvo 240" loading="lazy" decoding="async">
+          <figcaption>Rusty Volvo 240</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-sheltie-dog.jpg" alt="Sheltie Dog" loading="lazy" decoding="async">
+          <figcaption>Sheltie Dog</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section>
+      <h2>Material Fusion</h2>
+      <p>Furniture, glass, metal, stone, and electronics.</p>
+      <div class="dataset-gallery">
+        <figure>
+          <img src="images/data-cabinet.jpg" alt="Wooden Cabinet" loading="lazy" decoding="async">
+          <figcaption>Wooden Cabinet</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-old-suitcase.jpg" alt="Old Suitcase" loading="lazy" decoding="async">
+          <figcaption>Old Suitcase</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-wine-glass.jpg" alt="Wine Glass" loading="lazy" decoding="async">
+          <figcaption>Wine Glass</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-oriental-teapot.jpg" alt="Oriental Teapot" loading="lazy" decoding="async">
+          <figcaption>Oriental Teapot</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-beach-rock.jpg" alt="Beach Rock" loading="lazy" decoding="async">
+          <figcaption>Beach Rock</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-vintage-crt-tv.jpg" alt="Vintage CRT TV" loading="lazy" decoding="async">
+          <figcaption>Vintage CRT TV</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-coffee-cup.jpg" alt="Coffee Cup" loading="lazy" decoding="async">
+          <figcaption>Coffee Cup</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section>
+      <h2>POLAR data</h2>
+      <p>Upright, all-light frames from camera C10.</p>
+      <div class="dataset-gallery">
+        <figure>
+          <img src="images/data-polar-028-upright.jpg" alt="Subject 028" loading="lazy" decoding="async">
+          <figcaption>Subject 028</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-polar-040-upright.jpg" alt="Subject 040" loading="lazy" decoding="async">
+          <figcaption>Subject 040</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-polar-030.jpg" alt="Subject 030" loading="lazy" decoding="async">
+          <figcaption>Subject 030</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-polar-031.jpg" alt="Subject 031" loading="lazy" decoding="async">
+          <figcaption>Subject 031</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-polar-033.jpg" alt="Subject 033" loading="lazy" decoding="async">
+          <figcaption>Subject 033</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-polar-038.jpg" alt="Subject 038" loading="lazy" decoding="async">
+          <figcaption>Subject 038</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-polar-042.jpg" alt="Subject 042" loading="lazy" decoding="async">
+          <figcaption>Subject 042</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-polar-043.jpg" alt="Subject 043" loading="lazy" decoding="async">
+          <figcaption>Subject 043</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-polar-051.jpg" alt="Subject 051" loading="lazy" decoding="async">
+          <figcaption>Subject 051</figcaption>
+        </figure>
+        <figure>
+          <img src="images/data-polar-053.jpg" alt="Subject 053" loading="lazy" decoding="async">
+          <figcaption>Subject 053</figcaption>
+        </figure>
+      </div>
+    </section>
+    <footer>
+      <p>POLAR photographs by Zhuo Chen et al. Images are rotated upright and shared under the source license.
+        <a href="https://huggingface.co/datasets/Rex0191/POLAR">POLAR preview dataset</a> ·
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+      </p>
+    </footer>
+  </div>
+  <div role="tabpanel" id="stage2" aria-labelledby="tab-stage2" tabindex="0" hidden>
+    <section id="results">
+      <div class="section-head"><div><h2>Relighting results</h2></div></div>
+      <article class="result-block">
+        <h3>360° lighting rotation</h3>
+        <div class="tabs rotation-mode" id="rotation-mode" role="group" aria-label="Data"></div>
+        <div class="rotation-controls-grid">
+          <div class="rotation-control-column">
+            <div class="result-menu-row">
+              <span class="result-menu-label" id="rotation-scenes-label">Scene</span>
+              <div class="tabs" id="rotation-scenes" role="group" aria-labelledby="rotation-scenes-label"></div>
+            </div>
+          </div>
+          <div class="rotation-control-column">
+            <div class="result-menu-row">
+              <span class="result-menu-label" id="rotation-lights-label">HDRI</span>
+              <div class="hdri-options" id="rotation-lights" role="group" aria-labelledby="rotation-lights-label"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card viewer" id="rotation-grid"></div>
+        <p class="rotation-missing" id="rotation-status" role="status" hidden></p>
+      </article>
+    </section>
+  </div>
+  </div>
+  <div role="tabpanel" id="week-2" aria-labelledby="tab-week-2" hidden>
+    <div class="stage-tabs experiment-tabs" role="tablist" aria-label="Week 2 experiments">
+      <button type="button" role="tab" id="tab-material-dataset" aria-controls="material-dataset" aria-selected="false" tabindex="-1">Material Dataset</button>
+      <button type="button" role="tab" id="tab-independent-material-fits" aria-controls="independent-material-fits" aria-selected="true" tabindex="0">single img fitting</button>
+      <button type="button" role="tab" id="tab-stage2-comparison" aria-controls="stage2-comparison" aria-selected="false" tabindex="-1">Stage 2 comparison</button>
+      <button type="button" role="tab" id="tab-baseline-comparison" aria-controls="baseline-comparison" aria-selected="false" tabindex="-1">Baseline comparison</button>
+      <button type="button" role="tab" id="tab-architecture-ablation" aria-controls="architecture-ablation" aria-selected="false" tabindex="-1">Architecture ablation</button>
+    </div>
+    <div role="tabpanel" id="material-dataset" aria-labelledby="tab-material-dataset" tabindex="0" hidden>
+      <section>
+        <h2>MaterialFusion · material-labeled dataset</h2>
+        <div class="material-table-scroll">
+          <table class="material-table">
+            <thead><tr><th scope="col">Object</th><th scope="col">OLAT reference</th><th scope="col">Material ID map</th><th scope="col">Materials</th></tr></thead>
+            <tbody id="material-dataset-rows"><tr><td colspan="4">Loading material dataset…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <div role="tabpanel" id="independent-material-fits" aria-labelledby="tab-independent-material-fits" tabindex="0">
+      <section>
+        <h2>single img fitting · Cowboy Gramps</h2>
+        <div class="experiment-card">
+          <p>Camera 3. Stage 1 models are trained independently on 22,352 foreground pixels from the 256 × 256 Cowboy data. The 16 × 32 reflectance grid, 256-dimensional latent space, 200 epochs and gamma-domain MSE are shared; the VAE additionally uses KL regularization (β = 0.0001).</p>
+          <p class="cowboy-links"><a href="#cowboy-stage1-256">Stage 1 · 256 × 256</a> · <a href="#cowboy-stage1-800">Stage 1 · 800 × 800</a> · <a href="#cowboy-stage2-800">Stage 2 · 800 × 800</a></p>
+          <h3>Stage 1 · Direct reconstruction</h3>
+          <p class="cowboy-links"><a href="https://wandb.ai/gmh72-cornell/Stage1/runs/q7ej04ej">AE W&amp;B</a> · <a href="https://wandb.ai/gmh72-cornell/Stage1/runs/0yf8fks3">Brightness × color W&amp;B</a> · <a href="https://wandb.ai/gmh72-cornell/Stage1/runs/8gr4n4du">VAE W&amp;B</a></p>
+          <article class="cowboy-result" id="cowboy-stage1-256">
+        <h4>256 × 256 evaluation</h4>
+        <figure class="cowboy-reflectance"><a href="images/cowboy-independent/stage1-256-reflectance.png"><img loading="lazy" src="images/cowboy-independent/stage1-256-reflectance.png" alt="256 × 256 Stage 1 direct reflectance maps: AE, brightness × color, VAE and GT"></a></figure>
+        <div class="cowboy-table-scroll"><table class="cowboy-metrics"><thead><tr><th scope="col">Metric</th><th scope="col">AE</th><th scope="col">Brightness × color</th><th scope="col">VAE</th></tr></thead><tbody><tr><th scope="row">OLAT 3×3 PSNR (dB)</th><td>39.74</td><td>36.28</td><td>38.84</td></tr><tr><th scope="row">Sunset PSNR (dB)</th><td>44.34</td><td>40.42</td><td>43.38</td></tr><tr><th scope="row">Tunnel PSNR (dB)</th><td>42.52</td><td>37.61</td><td>41.42</td></tr><tr><th scope="row">Snow PSNR (dB)</th><td>43.84</td><td>42.04</td><td>43.27</td></tr><tr><th scope="row">Reflectance relative RMSE (%)</th><td>6.48</td><td>11.31</td><td>6.93</td></tr></tbody></table></div>
+        <p class="cowboy-links">AE RGB Softplus | Brightness × color | VAE RGB Softplus | GT | Envmap</p><div class="stage1-lighting-videos"><figure>
+            <figcaption>OLAT 3×3</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage1 256 × 256 OLAT 3×3 rotation"
+                   poster="images/cowboy-independent/stage1-256-olat_3x3.png" src="videos/cowboy-independent/stage1-256-olat_3x3.mp4"></video>
+          </figure>
+<figure>
+            <figcaption>Sunset</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage1 256 × 256 Sunset rotation"
+                   poster="images/cowboy-independent/stage1-256-sunset.png" src="videos/cowboy-independent/stage1-256-sunset.mp4"></video>
+          </figure>
+<figure>
+            <figcaption>Tunnel</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage1 256 × 256 Tunnel rotation"
+                   poster="images/cowboy-independent/stage1-256-tunnel.png" src="videos/cowboy-independent/stage1-256-tunnel.mp4"></video>
+          </figure>
+<figure>
+            <figcaption>Snow</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage1 256 × 256 Snow rotation"
+                   poster="images/cowboy-independent/stage1-256-snow.png" src="videos/cowboy-independent/stage1-256-snow.mp4"></video>
+          </figure></div>
+      </article>
+          <article class="cowboy-result" id="cowboy-stage1-800">
+        <h4>800 × 800 evaluation</h4>
+        <figure class="cowboy-reflectance"><a href="images/cowboy-independent/stage1-800-reflectance.png"><img loading="lazy" src="images/cowboy-independent/stage1-800-reflectance.png" alt="800 × 800 Stage 1 direct reflectance maps: AE, brightness × color, VAE and GT"></a></figure>
+        <div class="cowboy-table-scroll"><table class="cowboy-metrics"><thead><tr><th scope="col">Metric</th><th scope="col">AE</th><th scope="col">Brightness × color</th><th scope="col">VAE</th></tr></thead><tbody><tr><th scope="row">OLAT 3×3 PSNR (dB)</th><td>35.48</td><td>33.80</td><td>34.91</td></tr><tr><th scope="row">Sunset PSNR (dB)</th><td>39.60</td><td>37.60</td><td>39.10</td></tr><tr><th scope="row">Tunnel PSNR (dB)</th><td>37.87</td><td>35.35</td><td>37.36</td></tr><tr><th scope="row">Snow PSNR (dB)</th><td>39.26</td><td>38.22</td><td>38.81</td></tr><tr><th scope="row">Reflectance relative RMSE (%)</th><td>13.50</td><td>16.71</td><td>13.81</td></tr></tbody></table></div>
+        <p class="cowboy-links">AE RGB Softplus | Brightness × color | VAE RGB Softplus | GT | Envmap</p><div class="stage1-lighting-videos"><figure>
+            <figcaption>OLAT 3×3</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage1 800 × 800 OLAT 3×3 rotation"
+                   poster="images/cowboy-independent/stage1-800-olat_3x3.png" src="videos/cowboy-independent/stage1-800-olat_3x3.mp4"></video>
+          </figure>
+<figure>
+            <figcaption>Sunset</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage1 800 × 800 Sunset rotation"
+                   poster="images/cowboy-independent/stage1-800-sunset.png" src="videos/cowboy-independent/stage1-800-sunset.mp4"></video>
+          </figure>
+<figure>
+            <figcaption>Tunnel</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage1 800 × 800 Tunnel rotation"
+                   poster="images/cowboy-independent/stage1-800-tunnel.png" src="videos/cowboy-independent/stage1-800-tunnel.mp4"></video>
+          </figure>
+<figure>
+            <figcaption>Snow</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage1 800 × 800 Snow rotation"
+                   poster="images/cowboy-independent/stage1-800-snow.png" src="videos/cowboy-independent/stage1-800-snow.mp4"></video>
+          </figure></div>
+      </article>
+          <article class="cowboy-result" id="cowboy-stage2-800">
+        <h3>Stage 2 · Sunset fitting at 800 × 800</h3>
+        <p>Frozen AE and VAE RGB Softplus decoders. Coordinate MLP trained for 120 epochs on 135 Sunset rotations, with 45 held-out Sunset rotations for checkpoint selection. OLAT 3×3, Tunnel and Snow are novel lighting conditions.</p>
+        <p class="cowboy-links"><a href="https://wandb.ai/gmh72-cornell/refmap-stage2/runs/xgj4wmit">AE W&amp;B</a> · <a href="https://wandb.ai/gmh72-cornell/refmap-stage2/runs/l4ep10jl">VAE W&amp;B</a></p>
+        <h4>Recovered reflectance maps</h4>
+        <figure class="cowboy-reflectance"><a href="images/cowboy-independent/stage2-800-reflectance.png"><img loading="lazy" src="images/cowboy-independent/stage2-800-reflectance.png" alt="Stage 2 recovered reflectance maps: AE, VAE and ground truth"></a></figure>
+        <div class="cowboy-table-scroll"><table class="cowboy-metrics"><thead><tr><th scope="col">Reflectance relative RMSE (%)</th><th scope="col">AE</th><th scope="col">VAE</th></tr></thead><tbody><tr><th scope="row">Stage 1 direct reconstruction</th><td>13.50</td><td>13.81</td></tr><tr><th scope="row">Stage 2 recovered reflectance</th><td>42.10</td><td>41.56</td></tr></tbody></table></div>
+        <div class="cowboy-table-scroll"><table class="cowboy-metrics"><thead><tr><th scope="col">Lighting · PSNR (dB)</th><th scope="col">AE</th><th scope="col">VAE</th></tr></thead><tbody><tr><th scope="row">Sunset (training)</th><td>38.42</td><td>38.31</td></tr><tr><th scope="row">Sunset (held-out)</th><td>38.42</td><td>38.31</td></tr><tr><th scope="row">OLAT 3×3</th><td>25.85</td><td>25.90</td></tr><tr><th scope="row">Tunnel</th><td>28.65</td><td>28.55</td></tr><tr><th scope="row">Snow</th><td>25.99</td><td>24.77</td></tr></tbody></table></div>
+        <p>Both models fit Sunset accurately, while the recovered reflectance has approximately 42% relative RMSE. Novel-light quality is substantially lower than direct Stage 1 reconstruction, and VAE regularization produces only a small improvement in reflectance recovery.</p>
+        <h4>Sunset training example · yaw 2°</h4>
+        <figure class="cowboy-reflectance"><a href="images/cowboy-independent/stage2-800-sunset-train.png"><img loading="lazy" src="images/cowboy-independent/stage2-800-sunset-train.png" alt="Stage 2 Sunset training example comparing AE, VAE and GT"></a></figure>
+        <h4>Lighting rotations</h4>
+        <p class="cowboy-links">AE RGB Softplus | VAE RGB Softplus | GT | Envmap</p><div class="stage1-lighting-videos"><figure>
+            <figcaption>OLAT 3×3 · novel lighting</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage2 800 × 800 OLAT 3×3 rotation"
+                   poster="images/cowboy-independent/stage2-800-olat_3x3.png" src="videos/cowboy-independent/stage2-800-olat_3x3.mp4"></video>
+          </figure>
+<figure>
+            <figcaption>Sunset · training and held-out lighting</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage2 800 × 800 Sunset rotation"
+                   poster="images/cowboy-independent/stage2-800-sunset.png" src="videos/cowboy-independent/stage2-800-sunset.mp4"></video>
+          </figure>
+<figure>
+            <figcaption>Tunnel · novel lighting</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage2 800 × 800 Tunnel rotation"
+                   poster="images/cowboy-independent/stage2-800-tunnel.png" src="videos/cowboy-independent/stage2-800-tunnel.mp4"></video>
+          </figure>
+<figure>
+            <figcaption>Snow · novel lighting</figcaption>
+            <video class="stage1-video" controls loop muted playsinline preload="none"
+                   aria-label="Stage2 800 × 800 Snow rotation"
+                   poster="images/cowboy-independent/stage2-800-snow.png" src="videos/cowboy-independent/stage2-800-snow.mp4"></video>
+          </figure></div>
+      </article>
+        </div>
+      </section>
+    </div>
+    <div role="tabpanel" id="stage2-comparison" aria-labelledby="tab-stage2-comparison" tabindex="0" hidden>
+      <section>
+        <h2 id="flagship-experiment-title">Stage 2 · Learned initialization</h2>
+        <div class="experiment-card flagship-card">
+          <div class="flagship-controls">
+            <div class="flagship-choice-row flagship-experiment-row">
+              <span class="flagship-choice-label">Experiment</span>
+              <div class="flagship-options" id="flagship-experiment" role="group" aria-label="Stage 2 experiment">
+                <button type="button" data-value="initialization" aria-pressed="true">Learned initialization</button>
+                <button type="button" id="angular-resolution" data-value="resolution" aria-pressed="false">16×32 vs 32×64</button>
+                <button type="button" id="xyz-rotation" data-value="xyz" aria-pressed="false">Z vs XYZ rotation</button>
+                <button type="button" id="mixed-vae" data-value="mixed" aria-pressed="false">Synthetic only vs mixed VAE</button>
+              </div>
+              <p class="flagship-experiment-description" id="flagship-experiment-note" aria-live="polite">Compare direct latent fitting with fitting initialized by a learned encoder that takes RGB observations as input and outputs a latent vector. Both use the same frozen VAE, Sunset observations, and total fitting time.</p>
+            </div>
+            <div class="flagship-choice-row">
+              <span class="flagship-choice-label">Scene</span>
+              <div class="flagship-options" id="flagship-scene" role="group" aria-label="Scene">
+                <div class="flagship-scene-row" role="group" aria-label="Train scenes">
+                  <span class="scene-split scene-split--train">Train</span>
+                  <div class="flagship-scene-buttons">
+                    <button type="button" data-value="cabinetstoragecupboard130x47x55" data-label="Cabinet Storage Cupboard 130x47x55" aria-pressed="false" data-split="train">Storage cupboard</button>
+                    <button type="button" data-value="flywheel02" data-label="Flywheel 02" aria-pressed="false" data-split="train">Flywheel</button>
+                    <button type="button" data-value="baseballjacket" data-label="BaseBall Jacket" aria-pressed="false" data-split="train">Baseball jacket</button>
+                    <button type="button" data-value="pinkpigbody" data-label="Pink Pig Body" aria-pressed="false" data-split="train">Pink pig</button>
+                    <button type="button" data-value="bottleglass" data-label="BottleGlass" aria-pressed="false" data-split="train">Glass bottle</button>
+                  </div>
+                </div>
+                <div class="flagship-scene-row" role="group" aria-label="Test scenes">
+                  <span class="scene-split scene-split--test">Test</span>
+                  <div class="flagship-scene-buttons">
+                    <button type="button" data-value="cowboy" data-label="Cowboy Gramps" aria-pressed="true" data-split="test">Cowboy Gramps</button>
+                    <button type="button" data-value="polar028" data-label="POLAR 028" aria-pressed="false" data-split="test">POLAR 028</button>
+                    <button type="button" data-value="modernwoodenchair" data-label="Modern Wooden Chair" aria-pressed="false" data-split="validation">Wooden chair</button>
+                    <button type="button" data-value="orientalteapot001" data-label="Oriental Tea Pot.001" aria-pressed="false" data-split="validation">Oriental teapot</button>
+                    <button type="button" data-value="pillow02" data-label="Pillow_02" aria-pressed="false" data-split="validation">Pillow</button>
+                    <button type="button" data-value="rubbishbin" data-label="Rubbish bin" aria-pressed="false" data-split="validation">Rubbish bin</button>
+                    <button type="button" data-value="cosmeticbottle" data-label="Cosmetic-bottle" aria-pressed="false" data-split="validation">Cosmetic bottle</button>
+                    <button type="button" data-value="wickerbasketwithapples" data-label="Wicker basket with apples" aria-pressed="false" data-split="test">Wicker basket with apples</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flagship-choice-row">
+              <span class="flagship-choice-label">Lighting</span>
+              <div class="flagship-options flagship-lighting-options" id="flagship-lighting" role="group" aria-label="Relighting environment">
+                <button type="button" data-value="tunnel" aria-pressed="true">
+                  <img src="images/flagship-cowboy/tunnel-environment.jpg" alt=""><span>Tunnel</span>
+                </button>
+                <button type="button" data-value="olat_3x3" aria-pressed="false">
+                  <img src="images/flagship-cowboy/olat_3x3-environment.jpg" alt=""><span>OLAT 3×3</span>
+                </button>
+                <button type="button" data-value="ferndale" aria-pressed="false">
+                  <img src="images/flagship-cowboy/ferndale-environment.jpg" alt=""><span>Ferndale</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="flagship-layout">
+            <div class="flagship-input-heading">Input · Sunset</div>
+            <div class="flagship-methods">
+              <div class="flagship-options" id="flagship-left" role="group" aria-label="Left comparison method">
+                <button type="button" data-value="without" data-label="Without learned init" aria-pressed="true">Without init</button>
+                <button type="button" data-value="with" data-label="With learned init" aria-pressed="false">With init</button>
+                <button type="button" data-value="gt" data-label="GT" aria-pressed="false">GT</button>
+              </div>
+              <div class="flagship-options" id="flagship-right" role="group" aria-label="Right comparison method">
+                <button type="button" data-value="without" data-label="Without learned init" aria-pressed="false">Without init</button>
+                <button type="button" data-value="with" data-label="With learned init" aria-pressed="false">With init</button>
+                <button type="button" data-value="gt" data-label="GT" aria-pressed="true">GT</button>
+              </div>
+            </div>
+            <figure class="flagship-env" aria-label="Input · Sunset">
+              <img id="flagship-input" src="images/flagship-cowboy/sunset-input.jpg" alt="Cowboy Gramps, representative quantized Sunset training input at yaw 2°">
+            </figure>
+            <div class="flagship-viewer">
+              <div class="flagship-wipe" id="flagship-wipe">
+                <video id="flagship-left-video" muted loop playsinline preload="none" aria-label="Left selected relighting video"></video>
+                <video id="flagship-right-video" class="flagship-right-video" muted loop playsinline preload="none" aria-label="Right selected relighting video"></video>
+                <span id="flagship-left-label" class="flagship-label left">Without learned init</span>
+                <span id="flagship-right-label" class="flagship-label right">GT</span>
+                <div class="flagship-divider" aria-hidden="true"><span class="flagship-handle">↔</span></div>
+                <input type="range" id="flagship-range" min="0" max="100" value="50" aria-label="Drag to reveal left and right videos">
+                <span id="flagship-status" class="flagship-status" role="status" hidden></span>
+              </div>
+              <div class="flagship-playback">
+                <button type="button" id="flagship-play" disabled>Play</button>
+                <input type="range" id="flagship-timeline" min="0" max="35" value="0" disabled aria-label="Lighting rotation frame">
+                <output id="flagship-yaw" for="flagship-timeline">0°</output>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="flagship-results" class="flagship-results" aria-labelledby="flagship-results-title">
+        <h2 id="flagship-results-title"><span id="flagship-results-name">Cowboy Gramps · Results</span> <span id="flagship-results-split" class="scene-split scene-split--test" title="Held out from Stage 1 training (test scene)">Test</span></h2>
+        <div class="experiment-card flagship-results-card">
+          <h3 id="flagship-reflectance-heading">Reflectance maps · 5 × 5 samples</h3>
+          <figure class="flagship-reflectance">
+            <a href="images/flagship-cowboy/results/reflectance.png" target="_blank" rel="noopener">
+              <img src="images/flagship-cowboy/results/reflectance.png" loading="lazy" data-result-file="reflectance.png" data-description="Directional reflectance maps at 25 sampled pixels, without learned initialization, with learned initialization, and ground truth" alt="Cowboy Gramps · Directional reflectance maps at 25 sampled pixels, without learned initialization, with learned initialization, and ground truth">
+            </a>
+          </figure>
+          <h3>Relighting</h3>
+          <article class="flagship-result-light">
+            <h4>OLAT 3×3</h4>
+            <div class="flagship-result-grid">
+              <figure>
+                <figcaption>Without init</figcaption>
+                <a href="images/flagship-cowboy/results/olat_3x3-without.png" target="_blank" rel="noopener"><img src="images/flagship-cowboy/results/olat_3x3-without.png" loading="lazy" data-result-file="olat_3x3-without.png" data-description="OLAT 3×3 · Without init" alt="Cowboy Gramps · OLAT 3×3 · Without init"></a>
+              </figure>
+              <figure>
+                <figcaption>With init</figcaption>
+                <a href="images/flagship-cowboy/results/olat_3x3-with.png" target="_blank" rel="noopener"><img src="images/flagship-cowboy/results/olat_3x3-with.png" loading="lazy" data-result-file="olat_3x3-with.png" data-description="OLAT 3×3 · With init" alt="Cowboy Gramps · OLAT 3×3 · With init"></a>
+              </figure>
+              <figure>
+                <figcaption>GT</figcaption>
+                <a href="images/flagship-cowboy/results/olat_3x3-gt.png" target="_blank" rel="noopener"><img src="images/flagship-cowboy/results/olat_3x3-gt.png" loading="lazy" data-result-file="olat_3x3-gt.png" data-description="OLAT 3×3 · GT" alt="Cowboy Gramps · OLAT 3×3 · GT"></a>
+              </figure>
+            </div>
+          </article>
+          <article class="flagship-result-light">
+            <h4>Tunnel</h4>
+            <div class="flagship-result-grid">
+              <figure>
+                <figcaption>Without init</figcaption>
+                <a href="images/flagship-cowboy/results/tunnel-without.png" target="_blank" rel="noopener"><img src="images/flagship-cowboy/results/tunnel-without.png" loading="lazy" data-result-file="tunnel-without.png" data-description="Tunnel · Without init" alt="Cowboy Gramps · Tunnel · Without init"></a>
+              </figure>
+              <figure>
+                <figcaption>With init</figcaption>
+                <a href="images/flagship-cowboy/results/tunnel-with.png" target="_blank" rel="noopener"><img src="images/flagship-cowboy/results/tunnel-with.png" loading="lazy" data-result-file="tunnel-with.png" data-description="Tunnel · With init" alt="Cowboy Gramps · Tunnel · With init"></a>
+              </figure>
+              <figure>
+                <figcaption>GT</figcaption>
+                <a href="images/flagship-cowboy/results/tunnel-gt.png" target="_blank" rel="noopener"><img src="images/flagship-cowboy/results/tunnel-gt.png" loading="lazy" data-result-file="tunnel-gt.png" data-description="Tunnel · GT" alt="Cowboy Gramps · Tunnel · GT"></a>
+              </figure>
+            </div>
+          </article>
+          <article class="flagship-result-light">
+            <h4>Ferndale</h4>
+            <div class="flagship-result-grid">
+              <figure>
+                <figcaption>Without init</figcaption>
+                <a href="images/flagship-cowboy/results/ferndale-without.png" target="_blank" rel="noopener"><img src="images/flagship-cowboy/results/ferndale-without.png" loading="lazy" data-result-file="ferndale-without.png" data-description="Ferndale · Without init" alt="Cowboy Gramps · Ferndale · Without init"></a>
+              </figure>
+              <figure>
+                <figcaption>With init</figcaption>
+                <a href="images/flagship-cowboy/results/ferndale-with.png" target="_blank" rel="noopener"><img src="images/flagship-cowboy/results/ferndale-with.png" loading="lazy" data-result-file="ferndale-with.png" data-description="Ferndale · With init" alt="Cowboy Gramps · Ferndale · With init"></a>
+              </figure>
+              <figure>
+                <figcaption>GT</figcaption>
+                <a href="images/flagship-cowboy/results/ferndale-gt.png" target="_blank" rel="noopener"><img src="images/flagship-cowboy/results/ferndale-gt.png" loading="lazy" data-result-file="ferndale-gt.png" data-description="Ferndale · GT" alt="Cowboy Gramps · Ferndale · GT"></a>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+    <div role="tabpanel" id="baseline-comparison" aria-labelledby="tab-baseline-comparison" tabindex="0" hidden>
+      <section>
+        <h2>Baseline comparison</h2>
+        <div class="experiment-card flagship-card baseline-card">
+          <div class="flagship-controls">
+            <div class="flagship-choice-row">
+              <span class="flagship-choice-label">Scene</span>
+              <div class="flagship-options baseline-scene-options" id="baseline-scene" role="group" aria-label="Scene">
+                <div class="flagship-scene-row" role="group" aria-label="Train scenes"><span class="scene-split scene-split--train">Train</span><div class="flagship-scene-buttons">
+                  <button type="button" data-value="cabinetstoragecupboard130x47x55" data-label="Cabinet Storage Cupboard 130x47x55" aria-pressed="false" data-split="train">Storage cupboard</button>
+                  <button type="button" data-value="flywheel02" data-label="Flywheel 02" aria-pressed="false" data-split="train">Flywheel</button>
+                  <button type="button" data-value="baseballjacket" data-label="BaseBall Jacket" aria-pressed="false" data-split="train">Baseball jacket</button>
+                  <button type="button" data-value="pinkpigbody" data-label="Pink Pig Body" aria-pressed="false" data-split="train">Pink pig</button>
+                  <button type="button" data-value="bottleglass" data-label="BottleGlass" aria-pressed="false" data-split="train">Glass bottle</button>
+                </div></div>
+                <div class="flagship-scene-row" role="group" aria-label="Test scenes"><span class="scene-split scene-split--test">Test</span><div class="flagship-scene-buttons">
+                  <button type="button" data-value="cowboy" data-label="Cowboy Gramps" aria-pressed="true" data-split="test">Cowboy Gramps</button>
+                  <button type="button" data-value="polar028" data-label="POLAR 028" aria-pressed="false" data-split="test">POLAR 028</button>
+                  <button type="button" data-value="modernwoodenchair" data-label="Modern Wooden Chair" aria-pressed="false" data-split="validation">Wooden chair</button>
+                  <button type="button" data-value="orientalteapot001" data-label="Oriental Tea Pot.001" aria-pressed="false" data-split="validation">Oriental teapot</button>
+                  <button type="button" data-value="pillow02" data-label="Pillow_02" aria-pressed="false" data-split="validation">Pillow</button>
+                  <button type="button" data-value="rubbishbin" data-label="Rubbish bin" aria-pressed="false" data-split="validation">Rubbish bin</button>
+                  <button type="button" data-value="cosmeticbottle" data-label="Cosmetic-bottle" aria-pressed="false" data-split="validation">Cosmetic bottle</button>
+                  <button type="button" data-value="wickerbasketwithapples" data-label="Wicker basket with apples" aria-pressed="false" data-split="test">Wicker basket with apples</button>
+                </div></div>
+              </div>
+            </div>
+            <div class="flagship-choice-row">
+              <span class="flagship-choice-label">Lighting</span>
+              <div class="flagship-options flagship-lighting-options" id="baseline-lighting" role="group" aria-label="Relighting environment">
+                <button type="button" data-value="tunnel" aria-pressed="true"><img src="images/flagship-cowboy/tunnel-environment.jpg" alt=""><span>Tunnel</span></button>
+                <button type="button" data-value="olat_3x3" aria-pressed="false"><img src="images/flagship-cowboy/olat_3x3-environment.jpg" alt=""><span>OLAT 3×3</span></button>
+                <button type="button" data-value="ferndale" aria-pressed="false"><img src="images/flagship-cowboy/ferndale-environment.jpg" alt=""><span>Ferndale</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="flagship-layout">
+            <div class="flagship-input-heading">Input · Sunset</div>
+            <div class="flagship-methods">
+              <div class="flagship-options" id="baseline-left" role="group" aria-label="Left comparison method">
+                <button type="button" data-value="neural-gaffer" aria-pressed="true">Neural Gaffer</button>
+                <button type="button" data-value="diffusion-renderer" aria-pressed="false">DiffusionRenderer</button>
+                <button type="button" data-value="ours" aria-pressed="false">Ours</button>
+                <button type="button" data-value="gt" aria-pressed="false">GT</button>
+              </div>
+              <div class="flagship-options" id="baseline-right" role="group" aria-label="Right comparison method">
+                <button type="button" data-value="neural-gaffer" aria-pressed="false">Neural Gaffer</button>
+                <button type="button" data-value="diffusion-renderer" aria-pressed="false">DiffusionRenderer</button>
+                <button type="button" data-value="ours" aria-pressed="true">Ours</button>
+                <button type="button" data-value="gt" aria-pressed="false">GT</button>
+              </div>
+            </div>
+            <figure class="flagship-env" aria-label="Input · Sunset">
+              <img id="baseline-input" src="images/flagship32-cowboy/sunset-input.jpg" alt="Cowboy Gramps under Sunset lighting">
+            </figure>
+            <div class="flagship-viewer">
+              <div class="flagship-wipe" id="baseline-wipe">
+                <video id="baseline-left-video" muted loop playsinline preload="none" aria-label="Left selected relighting video"></video>
+                <video id="baseline-right-video" class="flagship-right-video" muted loop playsinline preload="none" aria-label="Right selected relighting video"></video>
+                <span class="flagship-label left" id="baseline-left-label">Neural Gaffer</span>
+                <span class="flagship-label right" id="baseline-right-label">Ours</span>
+                <div class="flagship-divider" aria-hidden="true"><span class="flagship-handle">↔</span></div>
+                <input type="range" id="baseline-range" min="0" max="100" value="50" aria-label="Drag to reveal left and right videos">
+                <span class="flagship-status" id="baseline-status" role="status" hidden></span>
+              </div>
+              <div class="flagship-playback">
+                <button type="button" id="baseline-play" disabled>Play</button>
+                <input type="range" id="baseline-timeline" min="0" max="35" value="0" aria-label="Lighting rotation frame" disabled>
+                <output id="baseline-yaw" for="baseline-timeline">0°</output>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div role="tabpanel" id="architecture-ablation" aria-labelledby="tab-architecture-ablation" tabindex="0" hidden>
+      <section>
+        <h2>Architecture ablation</h2>
+        <div class="experiment-card">
+          <p>Compare Stage 1 autoencoders, VAEs, and other architectures for learning directional reflectance.</p>
+          <div class="experiment-placeholder">Results pending</div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+  const materialDatasetRows = document.getElementById('material-dataset-rows');
+  async function loadMaterialDataset() {
+    if (materialDatasetRows.dataset.loading === 'true') return;
+    materialDatasetRows.dataset.loading = 'true';
+    try {
+      const response = await fetch('material_dataset.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Could not load material dataset');
+      const data = await response.json();
+      const rows = data.rows.map(item => {
+        const row = document.createElement('tr');
+        const name = document.createElement('th');
+        name.scope = 'row';
+        name.textContent = item.object;
+        const camera = document.createElement('span');
+        camera.className = 'material-camera';
+        camera.textContent = 'Camera ' + item.camera;
+        name.append(camera);
+        row.append(name);
+        for (const [key, description] of [['reference', 'OLAT reference'], ['material_map', 'material ID map']]) {
+          const cell = document.createElement('td');
+          const image = document.createElement('img');
+          image.src = item[key];
+          image.alt = item.object + ' · ' + description;
+          image.loading = 'lazy';
+          image.width = 210;
+          image.height = 210;
+          cell.append(image);
+          row.append(cell);
+        }
+        const cell = document.createElement('td');
+        const list = document.createElement('ul');
+        list.className = 'material-list';
+        for (const material of item.materials) {
+          const entry = document.createElement('li');
+          entry.className = 'material-entry';
+          const swatch = document.createElement('span');
+          swatch.className = 'material-swatch';
+          swatch.style.backgroundColor = material.color;
+          swatch.setAttribute('aria-hidden', 'true');
+          const text = document.createElement('span');
+          text.textContent = material.id + '  ' + material.label;
+          entry.append(swatch, text);
+          list.append(entry);
+        }
+        cell.append(list);
+        if (item.note) {
+          const note = document.createElement('p');
+          note.className = 'material-note';
+          note.textContent = item.note;
+          cell.append(note);
+        }
+        row.append(cell);
+        return row;
+      });
+      materialDatasetRows.replaceChildren(...rows);
+    } catch {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 4;
+      cell.textContent = 'Material dataset could not be loaded. Reopen this tab to retry.';
+      row.append(cell);
+      materialDatasetRows.replaceChildren(row);
+    } finally {
+      materialDatasetRows.dataset.loading = 'false';
+    }
+  }
+
+  function activateTab(active, updateLocation = false) {
+    const group = active.closest('[role="tablist"]');
+    for (const tab of group.querySelectorAll('[role="tab"]')) {
+      const selected = tab === active;
+      tab.setAttribute('aria-selected', selected);
+      tab.tabIndex = selected ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+    }
+
+    if (updateLocation) {
+      history.replaceState(null, '', '#' + active.getAttribute('aria-controls'));
+    }
+
+    if (active.getAttribute('aria-controls') === 'material-dataset') loadMaterialDataset();
+  }
+
+  for (const group of document.querySelectorAll('[role="tablist"]')) {
+    const tabs = [...group.querySelectorAll('[role="tab"]')];
+    for (const [index, tab] of tabs.entries()) {
+      tab.addEventListener('click', () => activateTab(tab, true));
+      tab.addEventListener('keydown', event => {
+        const target = {
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          ArrowRight: (index + 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        }[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        activateTab(tabs[target], true);
+        tabs[target].focus();
+      });
+    }
+  }
+
+  function openLinkedPanel() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    for (let panel = target.closest('[role="tabpanel"]'); panel;
+         panel = panel.parentElement.closest('[role="tabpanel"]')) {
+      const tab = document.getElementById(panel.getAttribute('aria-labelledby'));
+      if (tab) activateTab(tab);
+    }
+  }
+  openLinkedPanel();
+  window.addEventListener('hashchange', openLinkedPanel);
+
+  const clips = {
+    Synthetic: {
+      'Cowboy Gramps': {
+        'Sunset': 'videos/cowboy-stage2-sunset.mp4',
+        'OLAT': 'videos/cowboy-stage2-olat.mp4',
+        'Tunnel': 'videos/cowboy-stage2-tunnel.mp4',
+        'Snow': 'videos/cowboy-stage2-snow.mp4',
+        'Studio': 'videos/cowboy-stage2-studio.mp4',
+      },
+    },
+    Real: {
+      'Polar 028': {
+        'Sunset': 'videos/polar-028-stage2-sunset.mp4',
+        'OLAT 3×3': 'videos/polar-028-stage2-olat-3x3.mp4',
+        'Tunnel': 'videos/polar-028-stage2-tunnel.mp4',
+        'Snow': 'videos/polar-028-stage2-snow.mp4',
+        'Studio': 'videos/polar-028-stage2-studio.mp4',
+      },
+      'Polar 040': {
+        'Sunset': 'videos/polar-040-stage2-sunset.mp4',
+        'OLAT 3×3': 'videos/polar-040-stage2-olat-3x3.mp4',
+        'Tunnel': 'videos/polar-040-stage2-tunnel.mp4',
+        'Snow': 'videos/polar-040-stage2-snow.mp4',
+        'Studio': 'videos/polar-040-stage2-studio.mp4',
+      },
+      'USC Helmet': {
+        'Sunset': 'videos/usc-helmet-stage2-sunset.mp4',
+        'OLAT 3×3': 'videos/usc-helmet-stage2-olat-3x3.mp4',
+        'Studio': 'videos/usc-helmet-stage2-studio.mp4',
+        'Tunnel': 'videos/usc-helmet-stage2-tunnel.mp4',
+      },
+      'Hand': {
+        'Sunset': 'videos/hand-stage2-sunset.mp4',
+        'OLAT 3×3': 'videos/hand-stage2-olat-3x3.mp4',
+        'Studio': 'videos/hand-stage2-studio.mp4',
+        'Tunnel': 'videos/hand-stage2-tunnel.mp4',
+      },
+      'Cup': {
+        'Sunset': 'videos/cup-stage2-sunset.mp4',
+        'OLAT 3×3': 'videos/cup-stage2-olat-3x3.mp4',
+        'Studio': 'videos/cup-stage2-studio.mp4',
+        'Tunnel': 'videos/cup-stage2-tunnel.mp4',
+      },
+    },
+  };
+  const rotationMode = document.getElementById('rotation-mode');
+  const rotationScenes = document.getElementById('rotation-scenes');
+  const rotationLights = document.getElementById('rotation-lights');
+  const rotationGrid = document.getElementById('rotation-grid');
+  const rotationStatus = document.getElementById('rotation-status');
+  const lightingOptions = [
+    { name: 'All lighting' },
+    { name: 'Sunset', thumb: 'images/hdri-sunset.jpg' },
+    { name: 'OLAT' },
+    { name: 'OLAT 3×3', thumb: 'images/hdri-olat_3x3.jpg' },
+    { name: 'Tunnel', thumb: 'images/hdri-tunnel.jpg' },
+    { name: 'Snow' },
+    { name: 'Studio' },
+  ];
+  const dataOptions = ['Real data', 'Synthetic data'];
+  const selectedScenes = { 'Real data': 'Polar 028', 'Synthetic data': 'Cowboy Gramps' };
+  const selection = { data: 'Synthetic data', scene: selectedScenes['Synthetic data'], lighting: 'Sunset' };
+
+  function currentScenes() {
+    return clips[selection.data.replace(' data', '')];
+  }
+
+  function renderScenes() {
+    rotationScenes.replaceChildren();
+    resultTabs(rotationScenes, Object.keys(currentScenes()).map(name => ({ name })), 'scene');
+  }
+
+  function renderLights() {
+    const available = currentScenes()[selection.scene];
+    if (selection.lighting !== 'All lighting' && !available[selection.lighting]) {
+      selection.lighting = Object.keys(available)[0];
+    }
+    rotationLights.replaceChildren();
+    resultTabs(rotationLights,
+      lightingOptions.filter(({ name }) => name === 'All lighting' || available[name]),
+      'lighting', 'hdri-option');
+  }
+
+  function resultTabs(host, options, key, variant = 'tab') {
+    for (const { name, thumb } of options) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = variant;
+      if (variant === 'hdri-option') {
+        if (thumb) {
+          const image = document.createElement('img');
+          image.src = thumb;
+          image.alt = '';
+          button.append(image);
+        } else {
+          button.classList.add('text-only');
+        }
+        const label = document.createElement('span');
+        label.className = 'hdri-copy hdri-name';
+        label.textContent = name;
+        button.append(label);
+      } else {
+        button.textContent = name;
+      }
+      const markSelected = () => {
+        const selected = selection[key] === name;
+        button.classList.toggle('on', selected);
+        button.setAttribute('aria-pressed', selected);
+      };
+      markSelected();
+      button.addEventListener('click', () => {
+        if (selection[key] === name) return;
+        selection[key] = name;
+        if (key === 'data') {
+          selection.scene = selectedScenes[name];
+          renderScenes();
+        }
+        if (key === 'scene') selectedScenes[selection.data] = name;
+        if (key === 'scene' || key === 'data') renderLights();
+        for (const sibling of host.children) {
+          sibling.classList.toggle('on', sibling === button);
+          sibling.setAttribute('aria-pressed', sibling === button);
+        }
+        renderRotation();
+      });
+      host.append(button);
+    }
+  }
+
+  function renderRotation() {
+    const lights = currentScenes()[selection.scene];
+    const entries = lightingOptions
+      .map(({ name }) => name)
+      .filter(name => lights[name] && (selection.lighting === 'All lighting' || name === selection.lighting))
+      .map(name => ({ src: lights[name], label: selection.scene + ' · ' + name }));
+
+    const current = [...rotationGrid.querySelectorAll('video')];
+    if (current.length === entries.length && current.every((video, index) =>
+      video.getAttribute('src') === entries[index].src)) return;
+
+    const wasPlaying = current.length === 1 && !current[0].paused;
+    const figures = entries.map(({ src, label }) => {
+      const figure = document.createElement('figure');
+      const video = document.createElement('video');
+      video.controls = true;
+      video.loop = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = entries.length === 1 ? 'metadata' : 'none';
+      video.src = src;
+      if (src.includes('-stage2-')) video.poster = src.replace('videos/', 'images/').replace('.mp4', '.png');
+      video.setAttribute('aria-label', label);
+      const caption = document.createElement('figcaption');
+      caption.textContent = label;
+      figure.append(video, caption);
+      if (wasPlaying && entries.length === 1) video.play().catch(() => {});
+      return figure;
+    });
+    rotationGrid.replaceChildren(...figures);
+    rotationGrid.hidden = entries.length === 0;
+    rotationStatus.hidden = entries.length > 0;
+    rotationStatus.textContent = entries.length ? '' : 'No video for this selection.';
+  }
+
+  resultTabs(rotationMode, dataOptions.map(name => ({ name })), 'data');
+  renderScenes();
+  renderLights();
+  renderRotation();
+</script>
+<script src="flagship-slider.js?v=experiment-descriptions-2" defer></script>
+<script src="baseline-comparison.js?v=multiscene-1" defer></script>
+</body>
+</html>
